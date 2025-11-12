@@ -1,0 +1,139 @@
+\section{Verifiable Services: Enabling New Governance Designs}
+
+This section describes two primitives that lift the limits set in Section 2 while keeping verifiability. Verifiable Services handle flexible and evolving logic. Zero-knowledge proofs handle fixed computations that benefit from strong privacy or strict determinism. A hybrid architecture connects both to a minimal on-chain surface, with live implementations emerging in production networks.
+
+\subsection{Verifiable Services}
+
+A Verifiable Service is a set of bonded operators that run agreed software off-chain and return results that on-chain contracts can check and accept. This approach builds on existing oracle designs while adding verifiable computation guarantees.
+
+\subsubsection{Core Components}
+
+The system has four parts:
+
+\begin{enumerate}
+\item \textbf{Operators:} The entities running the software, each bonded with stake that can be slashed for misbehavior
+\item \textbf{Task specification:} The code to run, input requirements, and acceptance criteria encoded in a registry contract
+\item \textbf{Execution and aggregation:} Operators fetch inputs, run tasks, and submit signed outputs
+\item \textbf{Verification and settlement:} Contracts check outputs meet acceptance criteria, aggregate results, slash for failures
+\end{enumerate}
+
+For governance, operators might be established node runners, professional validators, or community-elected technical teams. Tasks could include preference aggregation, proposal quality scoring, or treasury rebalancing computations. The verification focuses on output consistency and timeliness rather than re-executing the computation.
+
+\subsubsection{Trust Model}
+
+Verifiable Services provide economic rather than cryptographic guarantees. Security comes from:
+
+\begin{itemize}
+\item \textbf{Multi-operator redundancy:} Multiple operators run the same task and must achieve threshold agreement (e.g., 3-of-5)
+\item \textbf{Slashing for misbehavior:} Operators stake bonds that get slashed for submitting incorrect results or missing deadlines
+\item \textbf{Deterministic software:} Tasks use fixed code versions, pinned dependencies, and deterministic execution to ensure reproducibility
+\item \textbf{Auditability:} All inputs, outputs, and code are public, allowing anyone to verify correctness and dispute if needed
+\end{itemize}
+
+The economic security scales with the value at stake. For high-value governance decisions, larger bonds and more operators can be required. For routine operations, lighter requirements reduce cost.
+
+\subsubsection{Example: Delegation Graph Resolution}
+
+Consider liquid democracy with transitive delegation:
+
+\begin{enumerate}
+\item \textbf{Registry stores task:} ``Resolve delegation graph for proposal X using snapshot at block B''
+\item \textbf{Operators fetch data:} Download delegation records and token balances at specified block
+\item \textbf{Compute voting power:} Run graph traversal to resolve chains, detect cycles, aggregate weights
+\item \textbf{Submit results:} Each operator signs and submits merkle root of voter weights
+\item \textbf{Contract verifies:} Check 3-of-5 operators submitted matching roots within deadline
+\item \textbf{Settlement:} Accept root, pay operators, slash any who submitted different results
+\end{enumerate}
+
+The computation that would cost millions in gas runs efficiently off-chain. The contract only verifies signatures and compares 32-byte roots. Voters can generate merkle proofs to claim their resolved voting power.
+
+\subsection{Zero-Knowledge Proofs}
+
+ZK proofs provide cryptographic guarantees that computation was performed correctly without revealing inputs or requiring re-execution. They are ideal for privacy-sensitive or standardized operations where the proof system's constraints are acceptable.
+
+\subsubsection{Governance Applications}
+
+Several governance patterns benefit from ZK:
+
+\begin{itemize}
+\item \textbf{Private voting:} Prove vote validity without revealing choice
+\item \textbf{Eligibility checks:} Prove qualification (e.g., holding tokens, reputation score) without exposing exact amounts
+\item \textbf{Aggregation:} Prove correct tallying of private inputs
+\item \textbf{Compliance:} Prove proposals meet policy requirements without revealing sensitive details
+\end{itemize}
+
+For standardized computations with stable requirements, ZK provides stronger guarantees than economic security. The tradeoff is less flexibility—changing the circuit requires new trusted setup and deployment.
+
+\subsubsection{Integration Points}
+
+ZK proofs complement Verifiable Services:
+
+\begin{itemize}
+\item Services handle flexible, evolving logic
+\item ZK handles fixed, privacy-sensitive operations
+\item Services can generate and verify ZK proofs as part of larger workflows
+\item Both feed minimal on-chain contracts that enforce governance decisions
+\end{itemize}
+
+\subsection{Hybrid Architecture}
+
+Production systems will combine both primitives:
+
+\subsubsection{On-chain Layer (Minimal)}
+\begin{itemize}
+\item Governance token contracts and snapshot mechanisms
+\item Registry for task specifications and operator bonds
+\item Verification logic for checking outputs and proofs
+\item Execution of governance decisions (transfers, parameter updates)
+\item Timelocks and dispute windows for safety
+\end{itemize}
+
+\subsubsection{Verifiable Service Layer}
+\begin{itemize}
+\item Complex preference aggregation and voting power computation
+\item Proposal analysis and quality scoring
+\item Treasury management and rebalancing logic
+\item Cross-chain data aggregation
+\item Coordination between parallel workflows
+\end{itemize}
+
+\subsubsection{ZK Layer}
+\begin{itemize}
+\item Private ballot collection and tallying
+\item Membership and eligibility proofs
+\item Compliance checking for regulated activities
+\item Auditable but private reputation scores
+\end{itemize}
+
+\subsubsection{Storage Layer}
+\begin{itemize}
+\item IPFS for proposal content and supporting documents
+\item Indexed databases for historical governance data
+\item Merkle trees for efficient verification
+\item Replication across operators for availability
+\end{itemize}
+
+\subsection{Security Boundaries}
+
+Clear boundaries are essential:
+
+\begin{itemize}
+\item \textbf{Critical operations stay on-chain:} Asset transfers, permission changes, and irreversible actions remain under smart contract control with timelocks
+\item \textbf{Verification not computation on-chain:} Contracts verify results but do not re-execute expensive operations
+\item \textbf{Dispute windows for high-stakes decisions:} Time delays allow challenges before execution
+\item \textbf{Graceful degradation:} If services fail, governance can fall back to simple on-chain voting
+\end{itemize}
+
+\subsection{Implementation Considerations}
+
+Deploying this architecture requires:
+
+\begin{itemize}
+\item \textbf{Operator selection:} Choose operators with strong track records and aligned incentives
+\item \textbf{Task specification:} Clearly define computations, inputs, and acceptance criteria
+\item \textbf{Testing infrastructure:} Extensive testing of determinism and edge cases
+\item \textbf{Monitoring and alerting:} Track operator performance and detect issues early
+\item \textbf{Governance of the governance system:} Processes for updating operators, tasks, and parameters
+\end{itemize}
+
+The next sections show how this architecture enables new governance mechanisms that were previously impossible on-chain.
