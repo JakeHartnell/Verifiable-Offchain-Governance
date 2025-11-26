@@ -1,6 +1,6 @@
 \section{Verifiable Services: Enabling New Governance Designs}
 
-This section describes three primitives that lift the limits set in Section 2 while keeping verifiability. Trusted Execution Environments provide hardware-based guarantees of correct execution. Verifiable Services compose multiple operators—potentially running TEEs—into economically secured networks. Zero-knowledge proofs handle fixed computations that benefit from strong privacy or strict determinism. A hybrid architecture connects all three to a minimal on-chain surface, with live implementations emerging in production networks.
+This section describes three primitives that lift the limits set in Section 2 while keeping verifiability. Trusted Execution Environments provide hardware-based guarantees of correct execution. Verifiable Services compose multiple operators—potentially running TEEs—into economically secured networks. Zero-knowledge proofs handle fixed computations that benefit from strong privacy or strict determinism. Hybrid architectures may leverage the strengths of each approach, promoting maximum verifiability, autonomy, and resilience.
 
 \subsection{Trusted Execution Environments}
 
@@ -31,18 +31,6 @@ TEE security rests on different foundations than economic or cryptographic appro
 
 A single TEE provides strong guarantees that software executed correctly, but concentrates trust in one hardware instance and its manufacturer. This creates a spectrum of deployment options with different trust assumptions.
 
-\subsubsection{TEEs as Building Blocks}
-
-TEEs function both as standalone execution environments and as components within larger systems:
-
-\textbf{Single TEE execution:} For lower-stakes operations or where simplicity matters, a single TEE can execute governance logic. Attestation proves correct execution. The trust assumption is that the specific hardware and its manufacturer are honest. This suits tasks where the cost of compromise exceeds the value at stake.
-
-\textbf{TEE-backed operators:} Verifiable Service operators can run inside TEEs, combining economic and hardware guarantees. Even if an operator wanted to submit false results, the TEE prevents tampering with the computation. Attestation provides evidence of correct execution independent of the operator's honesty. Slashing still applies for availability failures or attempting to run modified software.
-
-\textbf{Multi-TEE redundancy:} Multiple TEEs from different manufacturers can execute the same computation. Agreement across heterogeneous hardware provides defense in depth—compromising results requires breaking multiple independent security boundaries. This mirrors multi-operator redundancy but substitutes hardware diversity for economic incentives.
-
-\textbf{Hybrid configurations:} Production systems can mix TEE and non-TEE operators. A threshold scheme might require agreement from 2-of-3 TEE operators plus 1-of-2 economically bonded operators. This provides resilience against both hardware vulnerabilities and economic attacks.
-
 \subsubsection{Governance Applications}
 
 TEEs enable governance patterns that benefit from execution integrity:
@@ -54,22 +42,9 @@ TEEs enable governance patterns that benefit from execution integrity:
 \item \textbf{Deterministic randomness:} Generate verifiable random values inside enclaves for tie-breaking, selection, or sampling. The hardware prevents manipulation while attestation proves the generation method.
 \end{itemize}
 
-\subsubsection{Limitations and Considerations}
-
-TEE-based systems face specific constraints:
-
-\begin{itemize}
-\item \textbf{Hardware availability:} Not all infrastructure supports TEEs. Operator selection may be constrained by hardware requirements.
-\item \textbf{Attestation infrastructure:} Verifying attestations requires access to manufacturer root keys and revocation lists. This creates dependencies on external services.
-\item \textbf{Enclave constraints:} TEEs impose memory limits and performance overhead. Complex computations may need careful optimization or decomposition.
-\item \textbf{Update complexity:} Changing enclave code requires new attestation. Governance systems must plan for software updates while maintaining security continuity.
-\end{itemize}
-
-Despite these constraints, TEEs provide a valuable middle ground—stronger guarantees than pure economic security for single operators, without the circuit constraints and setup requirements of zero-knowledge proofs.
-
 \subsection{Verifiable Services}
 
-A Verifiable Service is a set of bonded operators that run agreed software off-chain and return results that on-chain contracts can check and accept. This approach builds on existing oracle designs while adding verifiable computation guarantees.
+A Verifiable Service (Sometimes called "Autonomous Verifiable Service" or "Network Extension") is a set of bonded operators that run agreed software off-chain and return results that on-chain contracts can check and accept. This approach builds on existing oracle designs while adding verifiable computation guarantees.
 
 \subsubsection{Core Components}
 
@@ -142,14 +117,14 @@ ZK proofs complement Verifiable Services:
 
 \subsection{Hybrid Architecture}
 
-The trust models—hardware, economic, and cryptographic—compose naturally, each addressing different failure modes. Production systems may combine all three primitives.
+The trust models—hardware, economic, and cryptographic—compose naturally, each addressing different failure modes. Production systems may combin multiple primitives.
 
-The on-chain layer remains minimal. Contracts hold tokens, maintain registries of tasks and bonds, store TEE attestation roots, and verify outputs. Critical operations—asset transfers, permission changes—never leave smart contract control, protected by timelocks and dispute windows.
+The on-chain layer remains minimal. Contracts hold tokens, maintain registries of tasks and bonds, and verify outputs. Critical operations—asset transfers, permission changes—never leave smart contract control, protected by timelocks and dispute windows.
 
 Off-chain, Verifiable Services handle complex computation: preference aggregation, proposal analysis, treasury rebalancing, cross-chain data collection. Operators can run inside TEEs for hardware integrity on top of economic bonds. TEEs also enable confidential computation—sensitive scoring algorithms, key custody, automated signing—where even operators cannot observe intermediate values. ZK proofs handle privacy-sensitive verification: private ballots, eligibility checks, compliance without disclosure.
 
-The primitives reinforce each other. TEE-backed operators combine hardware and economic guarantees. TEEs can generate ZK proofs for computations too complex for pure circuits. Economic bonds ensure liveness when cryptographic mechanisms ensure correctness. High-stakes operations can require all three.
+The primitives reinforce each other. TEE-backed operators combine hardware and economic guarantees. Services may generate or verify ZK proofs as part of larger workflows. Economic bonds ensure liveness when cryptographic mechanisms ensure correctness.
 
 If off-chain services fail, governance falls back to simple on-chain voting. The architecture degrades gracefully while preserving basic functionality.
 
-The next sections show how this architecture enables governance mechanisms previously impossible on-chain.
+The next sections show how verifiable offchain computation enables governance mechanisms previously impossible on-chain.
